@@ -130,7 +130,6 @@ export class FeedService {
 	static buildPostTree(posts: Post[]): FeedPost[] {
 		const postMap = new Map<string, FeedPost>();
 
-
 		for (const post of posts) {
 			postMap.set(`${post.userid}:${post.id}`, {
 				...post,
@@ -139,7 +138,6 @@ export class FeedService {
 		}
 
 		const roots: FeedPost[] = [];
-
 
 		for (const post of posts) {
 			const node = postMap.get(`${post.userid}:${post.id}`)!;

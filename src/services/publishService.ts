@@ -10,9 +10,7 @@ export type CommentDraft = Omit<Draft, 'title'> & { comment_for: string };
 function validate(draft: Draft | CommentDraft) {
 	if ('comment_for' in draft) {
 		if (draft.comment_for.length === 0) {
-			throw new Error(
-				`Length of comment_for is 0.`,
-			);
+			throw new Error(`Length of comment_for is 0.`);
 		}
 	} else {
 		const title = draft.title;

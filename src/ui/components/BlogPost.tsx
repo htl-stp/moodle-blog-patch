@@ -103,19 +103,21 @@ export function BlogPost({ post }: { post: FeedPost }) {
 
 			<button onClick={showRaw}>Show Raw</button>
 
-			{post.comments.length > 0 &&
+			{post.comments.length > 0 && (
 				<button
 					onClick={() => {
 						setShowComments(!showComments);
-					}}>{showComments ? 'Hide' : 'Show'} Comments
+					}}
+				>
+					{showComments ? 'Hide' : 'Show'} Comments
 				</button>
-			}
+			)}
 			<button onClick={() => openAddCommentModal(`${post.userid}:${post.id}`)}>
 				Add Comment
 			</button>
 
 			{showComments && post.comments && (
-				<div style={{marginLeft: '25px'}}>
+				<div style={{ marginLeft: '25px' }}>
 					{post.comments.map((c) => (
 						<Comment key={`${c.userid}:${c.id}`} post={c} />
 					))}
