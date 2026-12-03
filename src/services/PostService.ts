@@ -3,20 +3,21 @@ import { parsePostTags, signPost } from '../domain/post';
 import { Post, PostBody, PostBodySchema } from '../domain/schemas';
 import { POST_VERSION } from '../constants';
 import { SignedPostTags } from '../codec/postTags';
-import { Draft } from './publishService';
+import { CommentDraft, Draft } from './publishService';
 
 export class PostService {
 	static async addPost(
 		userData: UserData,
-		draft: Draft,
+		draft: CommentDraft | Draft,
 		privateKey: Uint8Array,
 	) {
 		const p: Omit<PostBody, 'id'> = {
 			v: POST_VERSION,
 			userid: userData.userid,
-			title: draft.title,
+			title: 'title' in draft ? draft.title : 'C',
 			content: draft.content,
 			created: Date.now(),
+			...('comment_for' in draft ? { comment_for: draft.comment_for } : {}),
 		};
 
 		const signedPost = await signPost(p, privateKey);

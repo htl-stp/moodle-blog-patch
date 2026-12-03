@@ -5,13 +5,21 @@ import { PostService } from './PostService';
 import { findKeyEnvelope } from '../codec/keyEnvelope';
 
 export type Draft = { title: string; content: string; passphrase: string };
+export type CommentDraft = Omit<Draft, 'title'> & { comment_for: string };
 
-function validate({ title, content }: Draft) {
-	if (title.length > MAX_TITLE_LIMIT) {
-		throw new Error(
-			`Title is too long. Max length: ${MAX_TITLE_LIMIT}, actual: ${title.length}`,
-		);
+function validate(draft: Draft | CommentDraft) {
+	if ('comment_for' in draft) {
+		// todo: checks
+	} else {
+		const title = draft.title;
+		if (title.length > MAX_TITLE_LIMIT) {
+			throw new Error(
+				`Title is too long. Max length: ${MAX_TITLE_LIMIT}, actual: ${title.length}`,
+			);
+		}
 	}
+
+	const content = draft.content;
 	if (content.length > MAX_CONTENT_LIMIT) {
 		throw new Error(
 			`Description is too long. Max length: ${MAX_CONTENT_LIMIT}, actual: ${content.length}`,
@@ -19,7 +27,7 @@ function validate({ title, content }: Draft) {
 	}
 }
 
-export async function publish(draft: Draft): Promise<void> {
+export async function publish(draft: Draft | CommentDraft): Promise<void> {
 	validate(draft);
 
 	const me = await MoodleApi.getInstance().getUserData();

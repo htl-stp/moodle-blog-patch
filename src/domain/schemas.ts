@@ -8,6 +8,7 @@ export const PostBodySchema = z.object({
 	title: z.string().min(1).max(MAX_TITLE_LIMIT),
 	content: z.string().max(MAX_CONTENT_LIMIT),
 	created: z.number().int().positive(),
+	comment_for: z.string().min(1).optional(),
 });
 
 export type PostBody = z.infer<typeof PostBodySchema>;
@@ -22,4 +23,8 @@ export type SignedPost = z.infer<typeof SignedPostSchema>;
 export type Post = PostBody & {
 	authorName: string;
 	id: string;
+};
+
+export type FeedPost = Post & {
+	comments: FeedPost[];
 };
