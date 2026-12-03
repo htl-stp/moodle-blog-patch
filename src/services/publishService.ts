@@ -3,6 +3,8 @@ import { MoodleApi } from '../moodle/MoodleApi';
 import { deriveKeypair } from '../crypto/keypair';
 import { PostService } from './PostService';
 import { findKeyEnvelope } from '../codec/keyEnvelope';
+import { Storage } from '../storage/Storage';
+import { SignedPostTags } from '../codec/postTags';
 
 export type Draft = { title: string; content: string; passphrase: string };
 export type CommentDraft = Omit<Draft, 'title'> & { comment_for: string };
@@ -44,6 +46,23 @@ export async function publish(draft: Draft | CommentDraft): Promise<void> {
 	const keys = await deriveKeypair(draft.passphrase, me.userid);
 	if (keys.publicKeyB64u !== registered.public_key) {
 		throw new Error('Wrong passphrase!');
+	}
+
+	// pin the parent post if current post is a comment
+	if ('comment_for' in draft) {
+		const cache = Storage.getCachedPosts();
+
+		const comment_for_post = cache[draft.comment_for];
+		if (!comment_for_post) {
+			return;
+		}
+
+		const tags = SignedPostTags.encode(comment_for_post);
+		if (tags.length === 0) {
+			return;
+		}
+
+		await MoodleApi.getInstance().addInterests(tags);
 	}
 
 	await PostService.addPost(me, draft, keys.privateKey);
