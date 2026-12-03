@@ -54,12 +54,12 @@ export async function publish(draft: Draft | CommentDraft): Promise<void> {
 
 		const comment_for_post = cache[draft.comment_for];
 		if (!comment_for_post) {
-			return;
+			throw new Error('Parent post not found in cache; cannot pin/comment.');
 		}
 
 		const tags = SignedPostTags.encode(comment_for_post);
 		if (tags.length === 0) {
-			return;
+			throw new Error('Parent post not found in cache; cannot pin/comment.');
 		}
 
 		await MoodleApi.getInstance().addInterests(tags);
