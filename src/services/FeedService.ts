@@ -148,7 +148,7 @@ export class FeedService {
 				if (parent) {
 					parent.comments.push(node);
 				} else {
-					roots.push(node);
+					// omits comment if no root exists
 				}
 			} else {
 				roots.push(node);
