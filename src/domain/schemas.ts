@@ -1,6 +1,5 @@
 import { MAX_CONTENT_LIMIT, MAX_TITLE_LIMIT } from '../constants';
 import { z } from 'zod';
-import { Draft } from '../services/publishService';
 
 export const PostBodySchema = z.object({
 	v: z.number(),

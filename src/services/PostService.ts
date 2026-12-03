@@ -1,6 +1,6 @@
 import { MoodleApi, UserData } from '../moodle/MoodleApi';
-import { parsePostTags, signPost } from '../domain/post';
-import { Post, PostBody, PostBodySchema } from '../domain/schemas';
+import { signPost } from '../domain/post';
+import { PostBody } from '../domain/schemas';
 import { POST_VERSION } from '../constants';
 import { SignedPostTags } from '../codec/postTags';
 import { CommentDraft, Draft } from './publishService';

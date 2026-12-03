@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { FeedPost, Post } from '../domain/schemas';
+import { FeedPost } from '../domain/schemas';
 import { FeedService } from '../services/FeedService';
 import { BlogPost } from './components/BlogPost';
 import { render } from 'preact';

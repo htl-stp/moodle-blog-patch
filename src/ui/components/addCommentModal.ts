@@ -1,4 +1,4 @@
-import type { CommentDraft, Draft } from '../../services/publishService';
+import type { CommentDraft } from '../../services/publishService';
 import { MoodleModal, openModal } from '../modal';
 
 const ADD_LINK = 'a[href$="/blog/edit.php?action=add"]';

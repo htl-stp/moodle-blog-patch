@@ -1,4 +1,4 @@
-import { FeedPost, Post } from '../../domain/schemas';
+import { FeedPost } from '../../domain/schemas';
 import { sanitizeHTML } from '../sanitize';
 import { openAddCommentModal } from './addCommentModal';
 import { useState } from 'preact/hooks';

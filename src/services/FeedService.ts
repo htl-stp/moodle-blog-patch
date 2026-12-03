@@ -4,7 +4,7 @@ import { Storage } from '../storage/Storage';
 import { extractKeyEnvelopeFromTags } from '../codec/keyEnvelope';
 import { openPost, parsePostTags } from '../domain/post';
 import { pinKey } from '../storage/pinKey';
-import { PostChunkString, SignedPostTags } from '../codec/postTags';
+import { SignedPostTags } from '../codec/postTags';
 import { tupleToBody } from '../domain/postWire';
 
 export class FeedService {
