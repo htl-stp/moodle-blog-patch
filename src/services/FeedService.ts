@@ -1,14 +1,14 @@
 import { MoodleApi } from '../moodle/MoodleApi';
-import { Post, PostBodySchema, SignedPost } from '../domain/schemas';
+import { FeedPost, Post, PostBodySchema, SignedPost } from '../domain/schemas';
 import { Storage } from '../storage/Storage';
 import { extractKeyEnvelopeFromTags } from '../codec/keyEnvelope';
 import { openPost, parsePostTags } from '../domain/post';
 import { pinKey } from '../storage/pinKey';
-import { PostChunkString, SignedPostTags } from '../codec/postTags';
+import { SignedPostTags } from '../codec/postTags';
 import { tupleToBody } from '../domain/postWire';
 
 export class FeedService {
-	static async getFeed() {
+	static async getFeed(): Promise<FeedPost[]> {
 		const users =
 			await MoodleApi.getInstance().getInterestedUsersForTag('moodle');
 		console.log(users);
@@ -116,14 +116,55 @@ export class FeedService {
 
 		const posts = [...verified.values(), ...missingPosts.values()];
 
+		const feedPosts = this.buildPostTree(posts);
+
 		console.log('Final Posts:', posts);
 
 		if (missingPostTags.length > 0) {
 			await MoodleApi.getInstance().addInterests(missingPostTags);
 		}
 
-		posts.sort((a, b) => b.created - a.created);
+		return feedPosts;
+	}
 
-		return posts;
+	static buildPostTree(posts: Post[]): FeedPost[] {
+		const postMap = new Map<string, FeedPost>();
+
+		for (const post of posts) {
+			postMap.set(`${post.userid}:${post.id}`, {
+				...post,
+				comments: [],
+			});
+		}
+
+		const roots: FeedPost[] = [];
+
+		for (const post of posts) {
+			const node = postMap.get(`${post.userid}:${post.id}`)!;
+
+			if (post.comment_for) {
+				const parent = postMap.get(post.comment_for);
+
+				if (parent) {
+					parent.comments.push(node);
+				} else {
+					// omits comment if no root exists
+				}
+			} else {
+				roots.push(node);
+			}
+		}
+
+		function sortRecursively(nodes: FeedPost[]): void {
+			nodes.sort((a, b) => b.created - a.created);
+
+			for (const node of nodes) {
+				sortRecursively(node.comments);
+			}
+		}
+
+		sortRecursively(roots);
+
+		return roots;
 	}
 }

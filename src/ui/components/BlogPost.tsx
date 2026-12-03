@@ -1,8 +1,9 @@
-import { Post } from '../../domain/schemas';
+import { FeedPost } from '../../domain/schemas';
 import { escapeHtml, sanitizeHTML } from '../sanitize';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { openModal } from '../modal';
-import { render } from 'preact';
+import { Comment } from './Comment';
+import { openAddCommentModal } from './addCommentModal';
 
 function onContentClick(e: MouseEvent) {
 	const target = e.target as Element;
@@ -30,10 +31,11 @@ function onContentClick(e: MouseEvent) {
 	});
 }
 
-export function BlogPost({ post }: { post: Post }) {
+export function BlogPost({ post }: { post: FeedPost }) {
 	const [expanded, setExpanded] = useState(false);
 	const [showToggle, setShowToggle] = useState(false);
 	const contentRef = useRef<HTMLDivElement>(null);
+	const [showComments, setShowComments] = useState(false);
 
 	useEffect(() => {
 		const element = contentRef.current;
@@ -100,6 +102,27 @@ export function BlogPost({ post }: { post: Post }) {
 			<hr />
 
 			<button onClick={showRaw}>Show Raw</button>
+
+			{post.comments.length > 0 && (
+				<button
+					onClick={() => {
+						setShowComments(!showComments);
+					}}
+				>
+					{showComments ? 'Hide' : 'Show'} Comments
+				</button>
+			)}
+			<button onClick={() => openAddCommentModal(`${post.userid}:${post.id}`)}>
+				Add Comment
+			</button>
+
+			{showComments && post.comments && (
+				<div style={{ marginLeft: '25px' }}>
+					{post.comments.map((c) => (
+						<Comment key={`${c.userid}:${c.id}`} post={c} />
+					))}
+				</div>
+			)}
 		</div>
 	);
 }

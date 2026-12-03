@@ -1,4 +1,4 @@
-export const POST_VERSION = 4;
+export const POST_VERSION = 5;
 
 export const MOODLE_DESCRIPTION_LIMIT = 5000;
 

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
-import { Post } from '../domain/schemas';
+import { FeedPost } from '../domain/schemas';
 import { FeedService } from '../services/FeedService';
 import { BlogPost } from './components/BlogPost';
 import { render } from 'preact';
 
 export function BlogPage() {
-	const [posts, setPosts] = useState<Post[] | null>(null);
+	const [posts, setPosts] = useState<FeedPost[] | null>(null);
 
 	useEffect(() => {
 		FeedService.getFeed().then(setPosts);
